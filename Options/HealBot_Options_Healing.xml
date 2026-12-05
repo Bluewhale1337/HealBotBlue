@@ -50,34 +50,6 @@
           <OnClick>HealBot_Options_GroupHeals_OnClick(this)</OnClick> 
         </Scripts>
       </CheckButton>
-      <CheckButton name="HealBot_Options_TankHeals" inherits="OptionsCheckButtonTemplate">
-        <Anchors>
-          <Anchor point="TOPLEFT" relativeTo="HealBot_Options_GroupHeals" relativePoint="BOTTOMLEFT">
-            <Offset>
-              <AbsDimension x="0" y="-5" /> 
-            </Offset>
-          </Anchor>
-        </Anchors>
-        <Scripts>
-          <OnLoad>HealBot_Options_TankHeals_OnLoad(this,HEALBOT_OPTIONS_TANKHEALS)</OnLoad> 
-          <OnClick>HealBot_Options_TankHeals_OnClick(this)</OnClick> 
-        </Scripts>
-      </CheckButton>
-      <Button name="HealBot_Options_TankManage" inherits="OptionsButtonTemplate" text="Edit">
-        <Size>
-          <AbsDimension x="48" y="18"/>
-        </Size>
-        <Anchors>
-          <Anchor point="LEFT" relativeTo="HealBot_Options_TankHeals" relativePoint="LEFT">
-            <Offset><AbsDimension x="66" y="1"/></Offset>
-          </Anchor>
-        </Anchors>
-        <Scripts>
-          <OnClick>HealBot_Options_TanksButton_OnClick(this)</OnClick>
-          <OnEnter>HealBot_Options_TanksButton_OnEnter(this)</OnEnter>
-          <OnLeave>HealBot_Options_TanksButton_OnLeave(this)</OnLeave>
-        </Scripts>
-      </Button>
       <CheckButton name="HealBot_Options_TargetHeals" inherits="OptionsCheckButtonTemplate">
         <Anchors>
           <Anchor point="TOPLEFT" relativeTo="HealBot_Options_GroupHeals" relativePoint="TOPLEFT">
@@ -91,11 +63,27 @@
           <OnClick>HealBot_Options_TargetHeals_OnClick(this)</OnClick> 
         </Scripts>
       </CheckButton>
+      <CheckButton name="HealBot_Options_TankHeals" inherits="OptionsCheckButtonTemplate">
+        <HitRectInsets>
+          <AbsInset left="0" right="-50" top="0" bottom="0"/>
+        </HitRectInsets>
+        <Anchors>
+          <Anchor point="TOPLEFT" relativeTo="HealBot_Options_GroupHeals" relativePoint="TOPLEFT">
+            <Offset>
+              <AbsDimension x="244" y="0" /> 
+            </Offset>
+          </Anchor>
+        </Anchors>
+        <Scripts>
+          <OnLoad>HealBot_Options_TankHeals_OnLoad(this,HEALBOT_OPTIONS_TANKHEALS)</OnLoad> 
+          <OnClick>HealBot_Options_TankHeals_OnClick(this)</OnClick> 
+        </Scripts>
+      </CheckButton>
       <CheckButton name="HealBot_Options_EmergencyHeals" inherits="OptionsCheckButtonTemplate">
         <Anchors>
           <Anchor point="TOPLEFT" relativeTo="HealBot_Options_GroupHeals" relativePoint="BOTTOMLEFT">
             <Offset>
-              <AbsDimension x="122" y="-5" /> 
+              <AbsDimension x="0" y="-5" /> 
             </Offset>
           </Anchor>
         </Anchors>
@@ -108,7 +96,7 @@
         <Anchors>
           <Anchor point="TOPLEFT" relativeTo="HealBot_Options_GroupHeals" relativePoint="BOTTOMLEFT">
             <Offset>
-              <AbsDimension x="244" y="-5" /> 
+              <AbsDimension x="122" y="-5" /> 
             </Offset>
           </Anchor>
         </Anchors>
@@ -117,6 +105,22 @@
           <OnClick>HealBot_Options_PetHeals_OnClick(this)</OnClick> 
         </Scripts>
       </CheckButton>
+      <Button name="HealBot_Options_TankManage" inherits="OptionsButtonTemplate" text="Set Tanks">
+        <Size>
+          <AbsDimension x="85" y="22"/>
+        </Size>
+        <Anchors>
+          <Anchor point="TOPLEFT" relativeTo="HealBot_Options_TankHeals" relativePoint="BOTTOMLEFT">
+            <Offset><AbsDimension x="2" y="-7"/></Offset>
+          </Anchor>
+        </Anchors>
+        <Scripts>
+          <OnLoad>this:SetFrameLevel(this:GetParent():GetFrameLevel() + 2)</OnLoad>
+          <OnClick>HealBot_Options_TanksButton_OnClick(this)</OnClick>
+          <OnEnter>HealBot_Options_TanksButton_OnEnter(this)</OnEnter>
+          <OnLeave>HealBot_Options_TanksButton_OnLeave(this)</OnLeave>
+        </Scripts>
+      </Button>
 
         </Frames>
       </Frame>
