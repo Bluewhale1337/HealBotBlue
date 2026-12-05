@@ -54,6 +54,8 @@ Default installation path: `C:\Program Files\World of Warcraft\Interface\AddOns\
 
 ### Change Log
 
+**v1.7.UNRELEASED**
+
 **v1.7.9**
 * **Feature - Custom Tanks List & Management Dialog:** Decoupled the `"Tanks"` section from the legacy CT_RaidAssist (CTRA) dependency, allowing tanks to be configured directly in Vanilla 1.12 without external raid addons. Added a `"Set Tanks"` button below the `"Tanks"` checkbox in the Healing options tab that opens a dedicated modal dialog (`HealBot_Options_TanksDialog`). Tank names can be typed manually (comma-separated) or live-selected by Shift-clicking unit frames while the dialog is open (clicking an existing tank toggles them off). Added `/hb tank <name>` (or `/hb tank` with a friendly target selected) and `/hb tanks` slash commands. Tanks populate under the dedicated `"Tanks"` header across both raid and party rosters, preserving clean grid layout with zero duplicate bars. CTRA main tanks remain supported as an automatic fallback.
 * **Feature - Buff Target Overrides (Exclude & Track Only):** `"Override"` button on each buff slot that opens a dedicated modal dialog (`HealBot_Options_BuffOverrideDialog`). Supports one-click radio selection between `Exclude (Blacklist)` and `Include (Track Only)` modes. Target names can be typed manually or live-selected by Shift-clicking unit frames while the override window is open (clicking an existing target removes them live). Added a `"Clear buff overrides"` button to reset all target overrides, fixed horizontal layout margins to prevent side spilling, and integrated combat auto-close safeguards.
