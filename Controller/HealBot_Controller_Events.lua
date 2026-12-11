@@ -5,6 +5,7 @@ HealBot_View_DirtyUnits = {}
 HealBot_View_DirtyPower = {}
 local unitsToRefresh = {}
 local powerToRefresh = {}
+local unresolvedToCheck = {}
 local HealBot_Timer1, HealsIn_Timer = 0, 0;
 HealBot_LastModState = ""
 HealBot_EquipChangeTimer = 0
@@ -188,7 +189,11 @@ function HealBot_OnUpdate(this, arg1)
         HealBot_UnresolvedTimer = (HealBot_UnresolvedTimer or 0) + arg1
         if HealBot_UnresolvedTimer >= 0.5 then
             HealBot_UnresolvedTimer = 0
+            for k in pairs(unresolvedToCheck) do unresolvedToCheck[k] = nil end
             for u in pairs(HealBot_Model.unresolvedUnits) do
+                unresolvedToCheck[u] = true
+            end
+            for u in pairs(unresolvedToCheck) do
                 if HealBot_Model:UpdateUnitIdentity(u) then
                     HealBot_View_DirtyUnits[u] = true
                 end
@@ -297,6 +302,11 @@ local HealBot_EventHandlers = {
         HealBot_Model:NotifyObservers("UNIT_AURA_CHANGED", arg1)
         HealBot_OnEvent_UnitAura(this, arg1)
     end,
+    ["UNIT_NAME_UPDATE"] = function(this, arg1)
+        if arg1 and HealBot_Model:UpdateUnitIdentity(arg1) then
+            HealBot_View_DirtyUnits[arg1] = true
+        end
+    end,
     ["PLAYER_TARGET_CHANGED"] = function(this)
         if HealBot_Model:UpdateUnitIdentity("target") then
             HealBot_Model:NotifyObservers("ROSTER_CHANGED", "target")
@@ -344,6 +354,12 @@ local HealBot_EventHandlers = {
     ["PLAYER_ENTERING_WORLD"] = function(this)
         HealBot_Model:RefreshUnit("player")
         HealBot_Model:RefreshUnit("pet")
+        for _, unit in ipairs(HealBot_Model.partyMembers) do
+            HealBot_Model:RefreshUnit(unit)
+        end
+        for _, unit in ipairs(HealBot_Model.raidMembers) do
+            HealBot_Model:RefreshUnit(unit)
+        end
         if HealBot_Model and HealBot_Model.PopulateAllGUIDs then
             HealBot_Model:PopulateAllGUIDs()
         end
@@ -476,6 +492,7 @@ function HealBot_OnEvent_VariablesLoaded(this)
     this:RegisterEvent("SPELLCAST_FAILED");
     this:RegisterEvent("SPELLCAST_DELAYED");
     this:RegisterEvent("UNIT_AURA");
+    this:RegisterEvent("UNIT_NAME_UPDATE");
     this:RegisterEvent("UPDATE_INVENTORY_ALERTS");
     this:RegisterEvent("UNIT_INVENTORY_CHANGED");
     this:RegisterEvent("CHAT_MSG_ADDON");

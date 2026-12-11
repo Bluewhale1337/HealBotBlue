@@ -55,6 +55,7 @@ Default installation path: `C:\Program Files\World of Warcraft\Interface\AddOns\
 ### Change Log
 
 **v1.7.UNRELEASED**
+* **Bug Fix - Missing/Delayed Class Colors & Unit Identity Resolution:** Added `RAID_CLASS_COLORS` validation and automatic class color re-querying in `HealBot_HealthColor` and `HealBot_Action_EnableButton` when unit class data is missing or delayed. Queued unresolved units for periodic `UpdateUnitIdentity` polling (using a pre-allocated table), added `UNIT_NAME_UPDATE` event handling, restored button visibility once `"Unknown"` unit names resolve, and refreshed party/raid rosters on `PLAYER_ENTERING_WORLD`.
 
 **v1.7.9**
 * **Feature - Custom Tanks List & Management Dialog:** Decoupled the `"Tanks"` section from the legacy CT_RaidAssist (CTRA) dependency, allowing tanks to be configured directly in Vanilla 1.12 without external raid addons. Added a `"Set Tanks"` button below the `"Tanks"` checkbox in the Healing options tab that opens a dedicated modal dialog (`HealBot_Options_TanksDialog`). Tank names can be typed manually (comma-separated) or live-selected by Shift-clicking unit frames while the dialog is open (clicking an existing tank toggles them off). Added `/hb tank <name>` (or `/hb tank` with a friendly target selected) and `/hb tanks` slash commands. Tanks populate under the dedicated `"Tanks"` header across both raid and party rosters, preserving clean grid layout with zero duplicate bars. CTRA main tanks remain supported as an automatic fallback.

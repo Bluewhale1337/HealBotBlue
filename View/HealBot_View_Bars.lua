@@ -63,10 +63,14 @@ function HealBot_HealthColor(unit, hlth, maxhlth)
     local engClass = nil
     if colorMode == 2 and not string.find(unit, "pet") then
         engClass = HealBot_Model and HealBot_Model.units[unit] and HealBot_Model.units[unit].englishClass
-        if not engClass then
+        if not engClass or (RAID_CLASS_COLORS and not RAID_CLASS_COLORS[engClass]) then
             engClass = HealBot_UnitClass(unit)
-            if engClass and HealBot_Model and HealBot_Model.units[unit] then
-                HealBot_Model.units[unit].englishClass = engClass
+            if engClass and (not RAID_CLASS_COLORS or RAID_CLASS_COLORS[engClass]) then
+                if HealBot_Model and HealBot_Model.units[unit] then
+                    HealBot_Model.units[unit].englishClass = engClass
+                end
+            elseif HealBot_Model and HealBot_Model.unresolvedUnits and not string.find(unit, "^Test") and UnitExists(unit) and (unit ~= "target" or UnitIsPlayer(unit)) then
+                HealBot_Model.unresolvedUnits[unit] = true
             end
         end
     end
@@ -123,7 +127,7 @@ function HealBot_Action_EnableButton(button)
     local state = HealBot_Model.units[unit]
     if not state then return end
     
-    if not state.englishClass then
+    if not state.englishClass or (RAID_CLASS_COLORS and not RAID_CLASS_COLORS[state.englishClass]) then
         HealBot_Model:UpdateUnitIdentity(unit)
     end
     
@@ -135,6 +139,9 @@ function HealBot_Action_EnableButton(button)
     if not name or name == "Unknown" then
         button:Hide()
         return
+    end
+    if not button:IsVisible() then
+        button:Show()
     end
 
     local bar = HealBot_Action_HealthBar(button);

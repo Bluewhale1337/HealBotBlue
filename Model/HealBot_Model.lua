@@ -149,46 +149,68 @@ end
 -- Updates base unit info (Name, Class)
 function HealBot_Model:UpdateUnitIdentity(unit)
     if not self.units[unit] or string.find(unit, "^Test") then return false end
-    
+
     local oldName = self.units[unit].name
     local oldEnglishClass = self.units[unit].englishClass
+
+    local exists = UnitExists(unit)
+    if not exists then
+        self.unresolvedUnits[unit] = nil
+        if oldName ~= nil or oldEnglishClass ~= nil then
+            self.units[unit].name = nil
+            self.units[unit].englishClass = nil
+            self.units[unit].class = nil
+            return true
+        end
+        return false
+    end
+
     local name = UnitName(unit)
-    
+
     -- If UnitName is not ready, attempt raid roster fallback for raid units
-    if not name or name == "Unknown" then
+    if not name or name == "" or name == "Unknown" or (UNKNOWNOBJECT and name == UNKNOWNOBJECT) then
         local _, _, raidIdx = string.find(unit, "^raid(%d+)$")
         if raidIdx and GetNumRaidMembers() > 0 then
             local rName = GetRaidRosterInfo(tonumber(raidIdx))
-            if rName and rName ~= "" and rName ~= "Unknown" then
+            if rName and rName ~= "" and rName ~= "Unknown" and (not UNKNOWNOBJECT or rName ~= UNKNOWNOBJECT) then
                 name = rName
             end
         end
     end
 
-    -- If name is still nil, retain oldName if unit exists
-    if not name and oldName and UnitExists(unit) then
+    local nameUnresolved = (not name or name == "" or name == "Unknown" or (UNKNOWNOBJECT and name == UNKNOWNOBJECT))
+
+    -- If name is strictly nil, retain oldName if unit exists
+    if name == nil and oldName then
         name = oldName
     end
 
     local englishClass = HealBot_UnitClass(unit)
+    local isValidClass = (englishClass ~= nil and englishClass ~= "" and (not RAID_CLASS_COLORS or RAID_CLASS_COLORS[englishClass] ~= nil))
 
-    -- If name is identical, do NOT overwrite an existing valid englishClass with nil
-    if oldName and name == oldName and not englishClass and oldEnglishClass then
-        englishClass = oldEnglishClass
+    -- If name is identical and resolved, do NOT overwrite an existing valid englishClass with nil
+    if not isValidClass then
+        if oldName and not nameUnresolved and name == oldName and oldEnglishClass and (not RAID_CLASS_COLORS or RAID_CLASS_COLORS[oldEnglishClass]) then
+            englishClass = oldEnglishClass
+        else
+            englishClass = nil
+        end
+        isValidClass = (englishClass ~= nil)
     end
 
-    -- Track unresolved units (unit exists with a name, but missing englishClass)
-    if name and not englishClass then
+    -- Track unresolved units (exists, non-pet, and if target must be a player)
+    local shouldTrack = exists and not string.find(unit, "pet") and (unit ~= "target" or UnitIsPlayer(unit))
+    if shouldTrack and (nameUnresolved or not isValidClass) then
         self.unresolvedUnits[unit] = true
     else
         self.unresolvedUnits[unit] = nil
     end
-    
+
     if oldName ~= name or oldEnglishClass ~= englishClass then
         self.units[unit].name = name
         self.units[unit].englishClass = englishClass
         self.units[unit].class = UnitClass(unit)
-        
+
         if (HealBot_Integrations_SuperWoW_Active or HealBot_Integrations_ClassicAPI_Active or HealBot_Integrations_Nampower_Active) and HealBot_GetUnitGUID then
             local guid = HealBot_GetUnitGUID(unit)
             if guid and guid ~= "0" and guid ~= "0x0000000000000000" then

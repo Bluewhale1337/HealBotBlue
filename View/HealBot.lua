@@ -360,6 +360,10 @@ function HealBot_InitClassMap()
     if HEALBOT_WARRIOR then HealBot_ClassMap[HEALBOT_WARRIOR] = "WARRIOR" end
 end
 
+local function HealBot_IsValidClassToken(c)
+    return c and c ~= "" and (not RAID_CLASS_COLORS or RAID_CLASS_COLORS[c])
+end
+
 -- HealBot_UnitClass: Returns English class string for a unit.
 function HealBot_UnitClass(unit)
     if not unit then return nil end
@@ -374,9 +378,18 @@ function HealBot_UnitClass(unit)
     -- 1. If player self, query "player" directly
     if unit == "player" or UnitIsUnit(unit, "player") then
         local locClass, enClass = UnitClass("player")
-        if enClass and enClass ~= "" then return string.upper(enClass) end
-        if locClass and HealBot_ClassMap[locClass] then return HealBot_ClassMap[locClass] end
-        if locClass then return string.upper(locClass) end
+        if enClass and enClass ~= "" then
+            local candidate = string.upper(enClass)
+            if HealBot_IsValidClassToken(candidate) then return candidate end
+        end
+        if locClass and HealBot_ClassMap[locClass] then
+            local candidate = HealBot_ClassMap[locClass]
+            if HealBot_IsValidClassToken(candidate) then return candidate end
+        end
+        if locClass then
+            local candidate = string.upper(locClass)
+            if HealBot_IsValidClassToken(candidate) then return candidate end
+        end
     end
 
     -- 2. If raid member, query GetRaidRosterInfo (server authoritative English class token)
@@ -384,18 +397,27 @@ function HealBot_UnitClass(unit)
     if raidIdx and GetNumRaidMembers() > 0 then
         local _, _, _, _, class, fileName = GetRaidRosterInfo(tonumber(raidIdx))
         if fileName and fileName ~= "" then
-            return string.upper(fileName)
-        elseif class and HealBot_ClassMap[class] then
-            return HealBot_ClassMap[class]
+            local candidate = string.upper(fileName)
+            if HealBot_IsValidClassToken(candidate) then return candidate end
+        end
+        if class and HealBot_ClassMap[class] then
+            local candidate = HealBot_ClassMap[class]
+            if HealBot_IsValidClassToken(candidate) then return candidate end
         end
     end
 
     -- 3. General fallback via UnitClass API
     local locClass, enClass = UnitClass(unit)
-    if enClass and enClass ~= "" then return string.upper(enClass) end
-    if locClass and HealBot_ClassMap[locClass] then return HealBot_ClassMap[locClass] end
-    
-    return locClass
+    if enClass and enClass ~= "" then
+        local candidate = string.upper(enClass)
+        if HealBot_IsValidClassToken(candidate) then return candidate end
+    end
+    if locClass and HealBot_ClassMap[locClass] then
+        local candidate = HealBot_ClassMap[locClass]
+        if HealBot_IsValidClassToken(candidate) then return candidate end
+    end
+
+    return nil
 end
 
 ---- HealBot_UnitAffected moved to HealBot_Controller_Aura.lua
